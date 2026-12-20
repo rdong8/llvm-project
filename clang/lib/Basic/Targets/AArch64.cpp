@@ -204,9 +204,9 @@ AArch64TargetInfo::AArch64TargetInfo(const llvm::Triple &Triple,
   TheCXXABI.set(TargetCXXABI::GenericAArch64);
 
   if (Triple.getOS() == llvm::Triple::Linux)
-    this->MCountName = "\01_mcount";
+    this->MCountName = "_mcount";
   else if (Triple.getOS() == llvm::Triple::UnknownOS)
-    this->MCountName = Triple.isGNUEnvironment() ? "\01_mcount" : "mcount";
+    this->MCountName = Triple.isGNUEnvironment() ? "_mcount" : "mcount";
 }
 
 StringRef AArch64TargetInfo::getABI() const { return ABI; }
@@ -508,8 +508,7 @@ void AArch64TargetInfo::getTargetDefines(const LangOptions &Opts,
   if (Opts.UnsafeFPMath)
     Builder.defineMacro("__ARM_FP_FAST", "1");
 
-  Builder.defineMacro("__ARM_SIZEOF_WCHAR_T",
-                      Twine(Opts.WCharSize ? Opts.WCharSize : 4));
+  Builder.defineMacro("__ARM_SIZEOF_WCHAR_T", Twine(getWCharWidth() / 8));
 
   Builder.defineMacro("__ARM_SIZEOF_MINIMAL_ENUM", Opts.ShortEnums ? "1" : "4");
 
@@ -696,8 +695,13 @@ void AArch64TargetInfo::getTargetDefines(const LangOptions &Opts,
   if (HasMatMul)
     Builder.defineMacro("__ARM_FEATURE_MATMUL_INT8", "1");
 
-  if (HasLSE)
+  if (HasLSE2)
+    Builder.defineMacro("__ARM_FEATURE_ATOMICS", "2");
+  else if (HasLSE)
     Builder.defineMacro("__ARM_FEATURE_ATOMICS", "1");
+
+  if (HasLSCP)
+    Builder.defineMacro("__ARM_FEATURE_LSCP", "1");
 
   if (HasBFloat16) {
     Builder.defineMacro("__ARM_FEATURE_BF16", "1");
@@ -837,10 +841,9 @@ AArch64TargetInfo::getTargetBuiltins() const {
   };
 }
 
-std::optional<std::pair<unsigned, unsigned>>
-AArch64TargetInfo::getVScaleRange(const LangOptions &LangOpts,
-                                  ArmStreamingKind Mode,
-                                  llvm::StringMap<bool> *FeatureMap) const {
+std::optional<std::pair<unsigned, unsigned>> AArch64TargetInfo::getVScaleRange(
+    const LangOptions &LangOpts, ArmStreamingKind Mode,
+    const llvm::StringMap<bool> *FeatureMap) const {
   if (Mode == ArmStreamingKind::NotStreaming &&
       (LangOpts.VScaleMin || LangOpts.VScaleMax))
     return std::pair<unsigned, unsigned>(
@@ -935,6 +938,8 @@ void AArch64TargetInfo::computeFeatureLookup() {
       .Case("sm4", HasSM4)
       .Case("rdm", HasRDM)
       .Case("lse", HasLSE)
+      .Case("lscp", HasLSCP)
+      .Case("lse2", HasLSE2)
       .Case("crc", HasCRC)
       .Case("cssc", HasCSSC)
       .Case("sha2", HasSHA2)
@@ -1342,6 +1347,10 @@ bool AArch64TargetInfo::handleTargetFeatures(std::vector<std::string> &Features,
       HasBFloat16 = true;
     if (Feature == "+lse")
       HasLSE = true;
+    if (Feature == "+lscp")
+      HasLSCP = true;
+    if (Feature == "+lse2")
+      HasLSE2 = true;
     if (Feature == "+ls64")
       HasLS64 = true;
     if (Feature == "+rand")
