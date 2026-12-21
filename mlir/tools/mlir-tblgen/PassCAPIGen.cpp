@@ -103,7 +103,7 @@ void mlirRegister{0}Passes(void) {{
 static std::string getNamespaceQualifier(StringRef cppNamespace) {
   if (cppNamespace.empty())
     return "";
-  return ("::" + cppNamespace + "::").str();
+  return llvm::concat("::", cppNamespace, "::");
 }
 
 static bool emitCAPIImpl(const RecordKeeper &records, raw_ostream &os) {

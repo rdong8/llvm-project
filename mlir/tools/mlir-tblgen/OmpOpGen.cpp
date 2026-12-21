@@ -319,7 +319,7 @@ static void genOperandsDef(const Record *op, raw_ostream &os) {
 
   SmallVector<std::string> clauseNames;
   for (const Record *clause : op->getValueAsListOfDefs("clauseList"))
-    clauseNames.push_back((extractOmpClauseName(clause) + "ClauseOps").str());
+    clauseNames.push_back(llvm::concat(extractOmpClauseName(clause), "ClauseOps"));
 
   StringRef opName = stripPrefixAndSuffix(
       op->getName(), /*prefixes=*/{"OpenMP_"}, /*suffixes=*/{"Op"});

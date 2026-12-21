@@ -101,9 +101,9 @@ static std::string emitStaticMethodSignature(const InterfaceMethod &method,
 static std::vector<const Record *>
 getAllInterfaceDefinitions(const RecordKeeper &records, StringRef name) {
   std::vector<const Record *> defs =
-      records.getAllDerivedDefinitions((name + "Interface").str());
+      records.getAllDerivedDefinitions(llvm::concat(name, "Interface"));
 
-  std::string declareName = ("Declare" + name + "InterfaceMethods").str();
+  std::string declareName = llvm::concat("Declare", name, "InterfaceMethods");
   llvm::erase_if(defs, [&](const Record *def) {
     // Ignore any "declare methods" interfaces.
     if (def->isSubClassOf(declareName))
@@ -333,7 +333,7 @@ void InterfaceGenerator::emitConceptDecl(const Interface &interface) {
       continue;
     os << "    static ";
     emitCPPType(method.getReturnType(), os);
-    emitMethodNameAndArgs(method, ("shared_" + method.getUniqueName()).str(),
+    emitMethodNameAndArgs(method, llvm::concat("shared_", method.getUniqueName()),
                           os, valueType, /*addThisArg=*/true,
                           /*addConst=*/false);
     os << ";\n";
@@ -450,7 +450,7 @@ void InterfaceGenerator::emitModelMethodsDef(const Interface &interface) {
       os << "inline ";
       emitCPPType(method.getReturnType(), os);
       os << "detail::" << interface.getName() << "InterfaceTraits::Concept::";
-      emitMethodNameAndArgs(method, ("shared_" + method.getUniqueName()).str(),
+      emitMethodNameAndArgs(method, llvm::concat("shared_", method.getUniqueName()),
                             os, valueType, /*addThisArg=*/true,
                             /*addConst=*/false);
       os << " {\n  "
@@ -571,11 +571,11 @@ void InterfaceGenerator::emitModelMethodsDef(const Interface &interface) {
 }
 
 void InterfaceGenerator::emitInterfaceTraitDecl(const Interface &interface) {
-  auto cppNamespace = (interface.getCppNamespace() + "::detail").str();
+  auto cppNamespace = llvm::concat(interface.getCppNamespace(), "::detail");
   llvm::NamespaceEmitter ns(os, cppNamespace);
 
   StringRef interfaceName = interface.getName();
-  auto interfaceTraitsName = (interfaceName + "InterfaceTraits").str();
+  auto interfaceTraitsName = llvm::concat(interfaceName, "InterfaceTraits");
   os << llvm::formatv("  template <typename {3}>\n"
                       "  struct {0}Trait : public ::mlir::{2}<{0},"
                       " detail::{1}>::Trait<{3}> {{\n",
@@ -687,7 +687,7 @@ void InterfaceGenerator::emitInterfaceDecl(const Interface &interface) {
   llvm::NamespaceEmitter ns(os, interface.getCppNamespace());
 
   StringRef interfaceName = interface.getName();
-  auto interfaceTraitsName = (interfaceName + "InterfaceTraits").str();
+  auto interfaceTraitsName = llvm::concat(interfaceName, "InterfaceTraits");
 
   // Emit a forward declaration of the interface class so that it becomes usable
   // in the signature of its methods.
@@ -857,12 +857,12 @@ namespace {
 template <typename GeneratorT>
 struct InterfaceGenRegistration {
   InterfaceGenRegistration(StringRef genArg, StringRef genDesc)
-      : genDeclArg(("gen-" + genArg + "-interface-decls").str()),
-        genDefArg(("gen-" + genArg + "-interface-defs").str()),
-        genDocArg(("gen-" + genArg + "-interface-docs").str()),
-        genDeclDesc(("Generate " + genDesc + " interface declarations").str()),
-        genDefDesc(("Generate " + genDesc + " interface definitions").str()),
-        genDocDesc(("Generate " + genDesc + " interface documentation").str()),
+      : genDeclArg(llvm::concat("gen-", genArg, "-interface-decls")),
+        genDefArg(llvm::concat("gen-", genArg, "-interface-defs")),
+        genDocArg(llvm::concat("gen-", genArg, "-interface-docs")),
+        genDeclDesc(llvm::concat("Generate ", genDesc, " interface declarations")),
+        genDefDesc(llvm::concat("Generate ", genDesc, " interface definitions")),
+        genDocDesc(llvm::concat("Generate ", genDesc, " interface documentation")),
         genDecls(genDeclArg, genDeclDesc,
                  [](const RecordKeeper &records, raw_ostream &os) {
                    return GeneratorT(records, os).emitInterfaceDecls();

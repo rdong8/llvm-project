@@ -915,7 +915,7 @@ static void genAttributeVerifier(
 
   // Prefix variables with `tblgen_` to avoid hiding the attribute accessor.
   const auto getVarName = [&](StringRef attrName) {
-    return (tblgenNamePrefix + attrName).str();
+    return llvm::concat(tblgenNamePrefix, attrName);
   };
 
   body.indent();

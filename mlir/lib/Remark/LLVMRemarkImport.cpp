@@ -124,13 +124,13 @@ static remark::RemarkKind getRemarkKind(llvm::remarks::Type type) {
 
 /// Returns the MLIR remark category of the LLVM pass `passName`.
 static std::string getCategory(StringRef passName) {
-  return (llvm::Twine(remark::llvmRemarkCategoryPrefix) + passName).str();
+  return llvm::concat(remark::llvmRemarkCategoryPrefix, passName);
 }
 
 /// Renames the argument keys that the remark engine uses itself.
 static std::string getArgKey(StringRef key) {
   if (key == "Remark" || key == "RemarkId" || key == "RelatedTo")
-    return ("LLVM" + key).str();
+    return llvm::concat("LLVM", key);
   return key.str();
 }
 

@@ -468,7 +468,7 @@ static bool isAnchored(llvm::StringRef s) {
 static std::string anchorWhole(llvm::StringRef filter) {
   if (isAnchored(filter))
     return filter.str();
-  return (llvm::Twine("^(") + filter + ")$").str();
+  return llvm::concat("^(", filter, ")$");
 }
 
 /// Build a combined filter from cats.all and a category-specific pattern.

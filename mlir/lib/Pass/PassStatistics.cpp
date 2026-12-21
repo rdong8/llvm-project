@@ -121,7 +121,7 @@ static void printResultsAsPipeline(raw_ostream &os, OpPassManager &pm) {
 
       // Print each of the children passes.
       for (OpPassManager &mgr : mgrs) {
-        auto name = ("'" + mgr.getOpAnchorName() + "' Pipeline").str();
+        auto name = llvm::concat("'", mgr.getOpAnchorName(), "' Pipeline");
         printPassEntry(os, indent, name);
         for (Pass &pass : mgr.getPasses())
           printPass(indent + 2, &pass);

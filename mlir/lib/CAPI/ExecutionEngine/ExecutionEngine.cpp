@@ -85,7 +85,7 @@ extern "C" void mlirExecutionEngineDestroy(MlirExecutionEngine jit) {
 extern "C" MlirLogicalResult
 mlirExecutionEngineInvokePacked(MlirExecutionEngine jit, MlirStringRef name,
                                 void **arguments) {
-  const std::string ifaceName = ("_mlir_ciface_" + unwrap(name)).str();
+  const std::string ifaceName = llvm::concat("_mlir_ciface_", unwrap(name));
   llvm::Error error = unwrap(jit)->invokePacked(
       ifaceName, MutableArrayRef<void *>{arguments, (size_t)0});
   if (error)

@@ -49,7 +49,7 @@ std::string NativeTrait::getFullyQualifiedTraitName() const {
   llvm::StringRef trait = def->getValueAsString("trait");
   llvm::StringRef cppNamespace = def->getValueAsString("cppNamespace");
   return cppNamespace.empty() ? trait.str()
-                              : (cppNamespace + "::" + trait).str();
+                              : llvm::concat(cppNamespace, "::", trait);
 }
 
 bool NativeTrait::isStructuralOpTrait() const {
@@ -95,7 +95,7 @@ std::string InterfaceTrait::getFullyQualifiedTraitName() const {
   llvm::StringRef trait = def->getValueAsString("trait");
   llvm::StringRef cppNamespace = def->getValueAsString("cppNamespace");
   return cppNamespace.empty() ? trait.str()
-                              : (cppNamespace + "::" + trait).str();
+                              : llvm::concat(cppNamespace, "::", trait);
 }
 
 bool InterfaceTrait::shouldDeclareMethods() const {

@@ -71,7 +71,7 @@ static std::string joinNameList(llvm::ArrayRef<std::string> names) {
 /// Prefix identifiers that start with a digit to make them valid C++ names.
 static std::string legalizeCppName(StringRef name) {
   if (!name.empty() && llvm::isDigit(name.front()))
-    return ("_" + name).str();
+    return llvm::concat("_", name);
   return name.str();
 }
 

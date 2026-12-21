@@ -188,14 +188,14 @@ static Value createTypeConstraint(OpBuilder &builder,
   if (predRec.isSubClassOf("TypeDef")) {
     auto dialect = predRec.getValueAsDef("dialect")->getValueAsString("name");
     if (dialect == selectedDialect) {
-      std::string combined = ("!" + predRec.getValueAsString("mnemonic")).str();
+      std::string combined = llvm::concat("!", predRec.getValueAsString("mnemonic"));
       SmallVector<FlatSymbolRefAttr> nested = {
           SymbolRefAttr::get(ctx, combined)};
       auto typeSymbol = SymbolRefAttr::get(ctx, dialect, nested);
       auto op = irdl::BaseOp::create(builder, UnknownLoc::get(ctx), typeSymbol);
       return op.getOutput();
     }
-    std::string typeName = ("!" + predRec.getValueAsString("typeName")).str();
+    std::string typeName = llvm::concat("!", predRec.getValueAsString("typeName"));
     auto op = irdl::BaseOp::create(builder, UnknownLoc::get(ctx),
                                    StringAttr::get(ctx, typeName));
     return op.getOutput();
@@ -327,7 +327,7 @@ static Value createAttrConstraint(OpBuilder &builder,
   if (predRec.isSubClassOf("AttrDef")) {
     auto dialect = predRec.getValueAsDef("dialect")->getValueAsString("name");
     if (dialect == selectedDialect) {
-      std::string combined = ("#" + predRec.getValueAsString("mnemonic")).str();
+      std::string combined = llvm::concat("#", predRec.getValueAsString("mnemonic"));
       SmallVector<FlatSymbolRefAttr> nested = {SymbolRefAttr::get(ctx, combined)
 
       };
@@ -335,7 +335,7 @@ static Value createAttrConstraint(OpBuilder &builder,
       auto op = irdl::BaseOp::create(builder, UnknownLoc::get(ctx), typeSymbol);
       return op.getOutput();
     }
-    std::string typeName = ("#" + predRec.getValueAsString("attrName")).str();
+    std::string typeName = llvm::concat("#", predRec.getValueAsString("attrName"));
     auto op = irdl::BaseOp::create(builder, UnknownLoc::get(ctx),
                                    StringAttr::get(ctx, typeName));
     return op.getOutput();
@@ -498,7 +498,7 @@ static irdl::TypeOp createIRDLType(OpBuilder &builder,
                                    tblgen::TypeDef &tblgenType) {
   MLIRContext *ctx = builder.getContext();
   StringRef typeName = getTypeName(tblgenType);
-  std::string combined = ("!" + typeName).str();
+  std::string combined = llvm::concat("!", typeName);
 
   irdl::TypeOp op = irdl::TypeOp::create(builder, UnknownLoc::get(ctx),
                                          StringAttr::get(ctx, combined),
@@ -513,7 +513,7 @@ static irdl::AttributeOp createIRDLAttr(OpBuilder &builder,
                                         tblgen::AttrDef &tblgenAttr) {
   MLIRContext *ctx = builder.getContext();
   StringRef attrName = getAttrName(tblgenAttr);
-  std::string combined = ("#" + attrName).str();
+  std::string combined = llvm::concat("#", attrName);
 
   irdl::AttributeOp op = irdl::AttributeOp::create(
       builder, UnknownLoc::get(ctx), StringAttr::get(ctx, combined),

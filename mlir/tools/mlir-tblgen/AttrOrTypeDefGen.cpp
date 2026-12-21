@@ -749,7 +749,7 @@ void DefGen::emitStorageConstructor() {
   Constructor *ctor =
       storageCls->addConstructor<Method::Inline>(getBuilderParams({}));
   for (auto &param : params) {
-    std::string movedValue = ("std::move(" + param.getName() + ")").str();
+    std::string movedValue = llvm::concat("std::move(", param.getName(), ")");
     ctor->addMemberInitializer(param.getName(), movedValue);
   }
 }
@@ -981,7 +981,7 @@ class OptionalParseResult;
 bool DefGenerator::emitDecls(StringRef selectedDialect,
                              StringRef registrationName,
                              StringRef selectedPartition) {
-  emitSourceFileHeader((defType + "Def Declarations").str(), os);
+  emitSourceFileHeader(llvm::concat(defType, "Def Declarations"), os);
   llvm::IfDefEmitter scope(os, "GET_" + defType.upper() + "DEF_CLASSES");
 
   SmallVector<AttrOrTypeDef, 16> defs, otherPartitionDefs;
@@ -1438,7 +1438,7 @@ static constexpr StringRef attrOrTypeDefIncludes[] = {
 bool DefGenerator::emitDefs(StringRef selectedDialect,
                             StringRef registrationName,
                             StringRef selectedPartition) {
-  emitSourceFileHeader((defType + "Def Definitions").str(), os);
+  emitSourceFileHeader(llvm::concat(defType, "Def Definitions"), os);
 
   SmallVector<AttrOrTypeDef, 16> defs;
   collectAllDefs(selectedDialect, defRecords, defs);

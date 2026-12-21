@@ -421,7 +421,7 @@ LogicalResult GPUModuleConversion::matchAndRewrite(
         "cannot deduce memory model from 'spirv.target_env'");
 
   // Add a keyword to the module name to avoid symbolic conflict.
-  std::string spvModuleName = (kSPIRVModule + moduleOp.getName()).str();
+  std::string spvModuleName = llvm::concat(kSPIRVModule, moduleOp.getName());
   auto spvModule = spirv::ModuleOp::create(
       rewriter, moduleOp.getLoc(), addressingModel, *memoryModel, std::nullopt,
       StringRef(spvModuleName));
@@ -993,7 +993,7 @@ LogicalResult GPUPrintfConversion::matchAndRewrite(
     // There will be one SpecConstantCompositeOp per printf message/global var,
     // so no need do lookup for existing ones.
     std::string specCstCompositeName =
-        (llvm::Twine(globalVarName) + "_scc").str();
+        llvm::concat(globalVarName, "_scc");
 
     specCstComposite = spirv::SpecConstantCompositeOp::create(
         rewriter, loc, TypeAttr::get(globalType),

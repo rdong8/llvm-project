@@ -2110,7 +2110,7 @@ LogicalResult ModuleTranslation::convertArgAndResultAttrs(
 std::optional<llvm::Attribute>
 ModuleTranslation::convertNoBuiltin(llvm::LLVMContext &ctx, mlir::Attribute a) {
   if (auto str = dyn_cast<StringAttr>(a))
-    return llvm::Attribute::get(ctx, ("no-builtin-" + str.getValue()).str());
+    return llvm::Attribute::get(ctx, llvm::concat("no-builtin-", str.getValue()));
   return std::nullopt;
 }
 

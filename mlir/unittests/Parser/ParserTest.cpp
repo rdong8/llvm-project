@@ -67,7 +67,7 @@ TEST(MLIRParser, ParseUnterminatedString) {
   // that are not part of it; a lexer that reads past the end of the StringRef
   // lexes `i32garbage` instead of `i32`.
   StringRef text = R"mlir("test.first"() : () -> i32)mlir";
-  std::string storage = (text + "garbage").str();
+  std::string storage = llvm::concat(text, "garbage");
   StringRef source(storage.data(), text.size());
 
   MLIRContext context;
@@ -112,19 +112,19 @@ TEST(MLIRParser, ParseTokenAtUnterminatedEnd) {
       // A keyword.
       {"\"test.op\"() : () -> index", "x }"},
       // A symbol reference.
-      {(locAlias + "@s").str(), "ym }"},
+      {llvm::concat(locAlias, "@s"), "ym }"},
       // A value name.
       {"%x", "y }"},
       // A type alias.
       {"\"test.op\"() : () -> !t", "y }"},
       // An integer.
-      {(locAlias + "4").str(), "2 }"},
+      {llvm::concat(locAlias, "4"), "2 }"},
       // A float with an exponent.
-      {(locAlias + "1.5e3").str(), "7 }"},
+      {llvm::concat(locAlias, "1.5e3"), "7 }"},
       // A hexadecimal integer.
-      {(locAlias + "0x1F").str(), "F }"},
+      {llvm::concat(locAlias, "0x1F"), "F }"},
       // A string literal ending in an escape.
-      {(locAlias + "\"ab\\").str(), "\"\" }"},
+      {llvm::concat(locAlias, "\"ab\\"), "\"\" }"},
       // A line comment.
       {"\"test.op\"() : () -> ()\n// comment", "\n}"},
   };
