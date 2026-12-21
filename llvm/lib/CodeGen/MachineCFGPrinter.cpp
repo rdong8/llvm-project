@@ -38,7 +38,7 @@ static cl::opt<bool>
 
 static void writeMCFGToDotFile(MachineFunction &MF) {
   std::string Filename =
-      (Twine(MCFGDotFilenamePrefix) + "." + MF.getName() + ".dot").str();
+      (MCFGDotFilenamePrefix + "." + MF.getName() + ".dot").str();
   errs() << "Writing '" << Filename << "'...";
 
   std::error_code EC;
