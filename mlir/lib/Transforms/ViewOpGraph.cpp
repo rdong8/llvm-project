@@ -193,7 +193,7 @@ private:
 
   /// Generate an attribute statement.
   std::string attrStmt(const Twine &key, const Twine &value) {
-    return (key + " = " + value).str();
+    return llvm::concat(key, " = ", value);
   }
 
   /// Emit an attribute list.

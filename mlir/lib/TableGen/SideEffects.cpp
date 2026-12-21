@@ -29,7 +29,7 @@ std::string SideEffect::getInterfaceTrait() const {
   StringRef trait = def->getValueAsString("interfaceTrait");
   StringRef cppNamespace = def->getValueAsString("cppNamespace");
   return cppNamespace.empty() ? trait.str()
-                              : (cppNamespace + "::" + trait).str();
+                              : llvm::concat(cppNamespace, "::", trait);
 }
 
 std::vector<StringRef> SideEffect::getCppIncludes() const {

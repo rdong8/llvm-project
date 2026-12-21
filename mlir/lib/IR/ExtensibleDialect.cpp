@@ -302,7 +302,7 @@ DynamicOpDefinition::DynamicOpDefinition(
     GetCanonicalizationPatternsFn &&getCanonicalizationPatternsFn,
     OperationName::PopulateDefaultAttrsFn &&populateDefaultAttrsFn)
     : Impl(StringAttr::get(dialect->getContext(),
-                           (dialect->getNamespace() + "." + name).str()),
+                           llvm::concat(dialect->getNamespace(), ".", name)),
            dialect, dialect->allocateTypeID(),
            /*interfaceMap=*/detail::InterfaceMap()),
       verifyFn(std::move(verifyFn)), verifyRegionFn(std::move(verifyRegionFn)),

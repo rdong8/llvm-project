@@ -729,7 +729,7 @@ std::string mlir::registerCLIOptions(llvm::StringRef toolName,
   tracing::DebugCounter::registerCLOptions();
 
   // Build the list of dialects as a header for the --help message.
-  std::string helpHeader = (toolName + "\nAvailable Dialects: ").str();
+  std::string helpHeader = llvm::concat(toolName, "\nAvailable Dialects: ");
   {
     llvm::raw_string_ostream os(helpHeader);
     interleaveComma(registry.getRegisteredDialectNames(), os,

@@ -91,7 +91,7 @@ void mlir::tblgen::emitDescriptionComment(StringRef description,
   os << "\n";
   raw_indented_ostream ros(os);
   StringRef trimmed = description.rtrim(" \t");
-  ros.printReindented(trimmed, (Twine(prefix) + "/// ").str());
+  ros.printReindented(trimmed, llvm::concat(prefix, "/// "));
   if (!trimmed.ends_with("\n"))
     ros << "\n";
 }

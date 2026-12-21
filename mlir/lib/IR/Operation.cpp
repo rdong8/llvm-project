@@ -802,7 +802,7 @@ void OpState::dump() { state->dump(); }
 void OpState::printOpName(Operation *op, OpAsmPrinter &p,
                           StringRef defaultDialect) {
   StringRef name = op->getName().getStringRef();
-  if (name.starts_with((defaultDialect + ".").str()) && name.count('.') == 1)
+  if (name.starts_with(llvm::concat(defaultDialect, ".")) && name.count('.') == 1)
     name = name.drop_front(defaultDialect.size() + 1);
   p.getStream() << name;
 }

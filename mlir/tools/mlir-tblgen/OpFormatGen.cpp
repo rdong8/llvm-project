@@ -1329,7 +1329,7 @@ static void genEnumAttrParser(const NamedAttribute *var, MethodBody &body,
                               enumInfo.getBitEnumSeparatorParser());
     }
     std::string enumType =
-        (enumInfo.getCppNamespace() + "::" + enumInfo.getEnumClassName()).str();
+        llvm::concat(enumInfo.getCppNamespace(), "::", enumInfo.getEnumClassName());
     body << formatv(unquotedBitEnumAttrParserCode, var->name,
                     enumInfo.getCppNamespace(),
                     enumInfo.getStringToSymbolFnName(), attrBuilderStr,

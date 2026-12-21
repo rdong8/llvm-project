@@ -484,7 +484,7 @@ LLVMStructType LLVMStructType::getNewIdentified(MLIRContext *context,
     auto type = LLVMStructType::getIdentified(context, stringName);
     if (type.isInitialized() || failed(type.setBody(elements, isPacked))) {
       counter += 1;
-      stringName = (Twine(name) + "." + std::to_string(counter)).str();
+      stringName = llvm::concat(name, ".", std::to_string(counter));
       continue;
     }
     return type;

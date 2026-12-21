@@ -3854,7 +3854,7 @@ void OperationPrinter::printCustomOrGenericOp(Operation *op) {
         // Only drop the default dialect prefix when it cannot lead to
         // ambiguities.
         if (name.count('.') == 1)
-          name.consume_front((defaultDialectStack.back() + ".").str());
+          name.consume_front(llvm::concat(defaultDialectStack.back(), "."));
         os << name;
 
         // Print the rest of the op now.

@@ -792,10 +792,10 @@ public:
       llvm::lsp::CompletionItem item;
       item.label = constraint.str();
       item.kind = llvm::lsp::CompletionItemKind::Class;
-      item.detail = (constraint + " constraint").str();
+      item.detail = llvm::concat(constraint, " constraint");
       item.documentation = llvm::lsp::MarkupContent{
           llvm::lsp::MarkupKind::Markdown,
-          ("A single entity core constraint of type `" + mlirType + "`").str()};
+          llvm::concat("A single entity core constraint of type `", mlirType, "`")};
       item.sortText = "0";
       item.insertText = snippetText.str();
       item.insertTextFormat = snippetText.empty()
@@ -1110,11 +1110,11 @@ public:
             break;
           case ods::VariableLengthKind::Optional:
             strOS << dataType << "?";
-            paramDoc = ("optional: " + constraintDoc).str();
+            paramDoc = llvm::concat("optional: ", constraintDoc);
             break;
           case ods::VariableLengthKind::Variadic:
             strOS << dataType << "Range";
-            paramDoc = ("variadic: " + constraintDoc).str();
+            paramDoc = llvm::concat("variadic: ", constraintDoc);
             break;
           }
 
@@ -1138,11 +1138,11 @@ public:
       signatureInfo.label =
           llvm::formatv("(<{0}s>: {1}Range)", label, dataType).str();
       signatureInfo.documentation =
-          ("Generic operation " + label + " specification").str();
+          llvm::concat("Generic operation ", label, " specification");
       signatureInfo.parameters.emplace_back(llvm::lsp::ParameterInformation{
           StringRef(signatureInfo.label).drop_front().drop_back().str(),
           std::pair<unsigned, unsigned>(1, signatureInfo.label.size() - 1),
-          ("All of the " + label + "s of the operation.").str()});
+          llvm::concat("All of the ", label, "s of the operation.")});
       signatureHelp.signatures.emplace_back(std::move(signatureInfo));
     }
   }
@@ -1320,7 +1320,7 @@ void PDLDocument::addParameterHintFor(
   llvm::lsp::InlayHint hint(
       llvm::lsp::InlayHintKind::Parameter,
       llvm::lsp::Position(sourceMgr, expr->getLoc().Start));
-  hint.label = (label + ":").str();
+  hint.label = llvm::concat(label, ":");
   hint.paddingRight = true;
   inlayHints.emplace_back(std::move(hint));
 }

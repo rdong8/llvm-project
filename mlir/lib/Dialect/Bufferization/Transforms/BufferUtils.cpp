@@ -143,7 +143,7 @@ bufferization::getGlobalFor(arith::ConstantOp constantOp,
     memrefType = MemRefType::Builder(memrefType).setMemorySpace(memorySpace);
   auto global = memref::GlobalOp::create(
       globalBuilder, constantOp.getLoc(),
-      (Twine("__constant_") + os.str()).str(),
+      llvm::concat("__constant_", os.str()),
       /*sym_visibility=*/globalBuilder.getStringAttr("private"),
       /*type=*/memrefType,
       /*initial_value=*/cast<ElementsAttr>(constantOp.getValue()),

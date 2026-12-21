@@ -2402,7 +2402,7 @@ BytecodeReader::Impl::parseOpName(EncodingReader &reader,
                                   dialectsMap, reader, version);
       if (failed(opName->dialect->load(dialectReader, getContext())))
         return failure();
-      opName->opName.emplace((opName->dialect->name + "." + opName->name).str(),
+      opName->opName.emplace(llvm::concat(opName->dialect->name, ".", opName->name),
                              getContext());
     }
   }

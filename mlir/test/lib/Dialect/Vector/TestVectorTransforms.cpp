@@ -453,7 +453,7 @@ static Value allocateGlobalSharedMemory(Location loc, OpBuilder &builder,
   llvm::raw_svector_ostream os(buf);
   interleave(memrefType.getShape(), os, "x");
   os << "x" << memrefType.getElementType();
-  std::string symbolName = (Twine("__shared_") + os.str()).str();
+  std::string symbolName = llvm::concat("__shared_", os.str());
 
   auto ip = builder.saveInsertionPoint();
   builder.setInsertionPoint(moduleOp);

@@ -527,7 +527,7 @@ void DefFormat::genStructParameterParser(ParameterElement *el, FmtContext &ctx,
   const AttrOrTypeParameter &param = el->getParam();
   EnumInfo enumInfo(enumAttr->getValueAsDef("enum"));
   std::string enumType =
-      (enumInfo.getCppNamespace() + "::" + enumInfo.getEnumClassName()).str();
+      llvm::concat(enumInfo.getCppNamespace(), "::", enumInfo.getEnumClassName());
 
   std::string parser;
   llvm::raw_string_ostream parserOS(parser);

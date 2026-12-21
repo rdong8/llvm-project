@@ -2121,7 +2121,7 @@ FailureOr<OperationName> OperationParser::parseCustomOperationName() {
       return codeCompleteOperationName(dialectName);
 
     dialectName = getState().defaultDialectStack.back();
-    opNameStorage = (dialectName + "." + opName).str();
+    opNameStorage = llvm::concat(dialectName, ".", opName);
     opName = opNameStorage;
   }
 

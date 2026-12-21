@@ -389,7 +389,7 @@ NVPTXSerializer::compileToBinary(StringRef ptxCode) {
     return failure();
   TmpFile cubinFile;
   if (createFatbin) {
-    std::string cubinFilename = (ptxFile->first + ".cubin").str();
+    std::string cubinFilename = llvm::concat(ptxFile->first, ".cubin");
     cubinFile = TmpFile(cubinFilename, llvm::FileRemover(cubinFilename));
   } else {
     cubinFile.first = binaryFile->first;

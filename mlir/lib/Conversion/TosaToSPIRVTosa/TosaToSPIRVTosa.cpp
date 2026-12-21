@@ -108,7 +108,7 @@ public:
     auto spvModule = spirv::ModuleOp::create(
         rewriter, funcOp.getLoc(), spirv::AddressingModel::Logical,
         spirv::MemoryModel::Vulkan, std::nullopt,
-        ("_spirv_tosa_" + name).str());
+        llvm::concat("_spirv_tosa_", name));
     spvModule->setDiscardableAttr(spirv::getTargetEnvAttrName(), targetAttr);
 
     rewriter.setInsertionPoint(spvModule.getBody(), spvModule.begin());

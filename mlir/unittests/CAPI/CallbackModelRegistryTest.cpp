@@ -108,7 +108,7 @@ static Dialect *loadDialect(MLIRContext &ctx, int numOps) {
 static RegisteredOperationName getOpName(MLIRContext &ctx, int i) {
   std::optional<RegisteredOperationName> opName =
       RegisteredOperationName::lookup(
-          (kDialectName + ".op" + std::to_string(i)).str(), &ctx);
+          llvm::concat(kDialectName, ".op", std::to_string(i)), &ctx);
   assert(opName && "operation not registered");
   return *opName;
 }

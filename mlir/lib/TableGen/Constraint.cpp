@@ -89,7 +89,7 @@ std::string Constraint::getUniqueDefName() const {
   // name, but we also try attach the name of the base def when present to make
   // the name more obvious.
   if (std::optional<StringRef> baseDefName = getBaseDefName())
-    return (*baseDefName + "(" + defName + ")").str();
+    return llvm::concat(*baseDefName, "(", defName, ")");
   return defName;
 }
 

@@ -258,7 +258,7 @@ TEST(FormatTest, CheckedInvalidIndexAndLiteralSyntax) {
   EXPECT_EQ(error->getIssues()[0].kind, FmtIssueKind::InvalidPositionalIndex);
   EXPECT_EQ(error->getIssues()[0].placeholder, huge);
   EXPECT_EQ(std::string(tgfmt(huge, nullptr)),
-            (huge + "<no-subst-found>").str());
+            llvm::concat(huge, "<no-subst-found>"));
   auto result = tgfmtChecked("$$ $- $? foo$0bar $0..2 $", FmtContext{}, "x");
   ASSERT_TRUE(static_cast<bool>(result));
   EXPECT_EQ(*result, "$ $- $? fooxbar x..2 $");
@@ -278,7 +278,7 @@ TEST(FormatTest, CheckedInvalidIndexWithoutRange) {
 TEST(FormatTest, CheckedMixedInvalidIndexAndNamedBinding) {
   FmtContext ctx({{"name", "value"}});
   llvm::StringRef huge = "$99999999999999999999999999999999999999999999999999";
-  std::string fmt = ("$name " + huge + " $missing $0...").str();
+  std::string fmt = llvm::concat("$name ", huge, " $missing $0...");
   auto error = takeFormatError(tgfmtChecked(fmt, ctx, "a"));
   ASSERT_TRUE(error);
   ASSERT_EQ(error->getIssues().size(), 2u);

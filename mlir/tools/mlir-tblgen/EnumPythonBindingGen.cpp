@@ -45,7 +45,7 @@ _ods_ir = _ods_cext.ir
 /// Makes enum case name Python-compatible, i.e. UPPER_SNAKE_CASE.
 static std::string makePythonEnumCaseName(StringRef name) {
   if (isPythonReserved(name.str()))
-    return (name + "_").str();
+    return llvm::concat(name, "_");
   return name.str();
 }
 
