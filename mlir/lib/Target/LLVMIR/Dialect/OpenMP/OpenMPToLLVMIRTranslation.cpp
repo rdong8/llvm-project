@@ -4863,7 +4863,7 @@ static llvm::Value *emitTaskReductionInitCall(
     uint64_t size = dl.getTypeAllocSize(elemTy).getFixedValue();
 
     std::string baseName =
-        (llvm::Twine(helperNamePrefix) + decl.getSymName()).str();
+        llvm::concat(helperNamePrefix, decl.getSymName());
     llvm::Function *initFn =
         emitTaskReductionInitFn(decl, baseName, moduleTranslation);
     llvm::Function *combFn =
@@ -7818,7 +7818,7 @@ getRefPtrIfDeclareTarget(Value value,
             gOp.getSymName());
 
       return moduleTranslation.getLLVMModule()->getNamedValue(
-          (gOp.getSymName().str() + suffix.str()).str());
+          llvm::concat(gOp.getSymName(), suffix));
     }
   }
   return nullptr;
@@ -11286,7 +11286,7 @@ convertDeclareTargetAttr(Operation *op, mlir::omp::DeclareTargetAttr attribute,
         // Keep the original symbol as-is for target code, but create a visible
         // alias for the offload entry so libomptarget can associate the host
         // global with the actual device global.
-        entryNameStorage = (mangledName + llvm::Twine("_decl_tgt_entry")).str();
+        entryNameStorage = llvm::concat(mangledName, "_decl_tgt_entry");
         entryMangledName = entryNameStorage;
         if (llvm::GlobalValue *existing =
                 llvmModule->getNamedValue(entryMangledName)) {

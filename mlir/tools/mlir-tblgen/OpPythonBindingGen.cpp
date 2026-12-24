@@ -1166,8 +1166,7 @@ static void populateBuilderRegions(const Operator &op,
 
   const NamedRegion &region = op.getRegion(op.getNumRegions() - 1);
   std::string name =
-      ("num_" + region.name.take_front().lower() + region.name.drop_front())
-          .str();
+      llvm::concat("num_", region.name.take_front().lower(), region.name.drop_front());
   builderArgs.push_back(name);
   builderLines.push_back(
       formatv("regions = {0} + {1}", op.getNumRegions() - 1, name));
@@ -1403,7 +1402,7 @@ static void emitValueBuilder(const Operator &op,
                               [](const std::string &s) { return s != "*"; }),
       [&](const std::string &arg) {
         auto [name, type, defaultVal] = parseFunctionArg(arg);
-        return (name + "=" + llvm::convertToSnakeFromCamelCase(name)).str();
+        return llvm::concat(name, "=", llvm::convertToSnakeFromCamelCase(name));
       });
   std::string nameWithoutDialect = sanitizeName(
       op.getOperationName().substr(op.getOperationName().find('.') + 1));

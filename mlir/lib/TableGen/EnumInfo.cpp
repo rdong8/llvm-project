@@ -85,7 +85,7 @@ StringRef EnumInfo::getCppNamespace() const {
 }
 
 std::string EnumInfo::getQualifiedName() const {
-  return (getCppNamespace() + "::" + getEnumClassName()).str();
+  return llvm::concat(getCppNamespace(), "::", getEnumClassName());
 }
 
 int64_t EnumInfo::getBitwidth() const { return def->getValueAsInt("bitwidth"); }

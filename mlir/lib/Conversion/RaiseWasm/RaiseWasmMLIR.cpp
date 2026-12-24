@@ -658,7 +658,7 @@ struct WasmGlobalWithGetGlobalInitConversion
         /*alignment*/ IntegerAttr{});
     globalReplacement.setConstant(!globalOp.getIsMutable());
     auto loc = globalOp.getLoc();
-    auto initializerName = (globalOp.getSymName() + "::initializer").str();
+    auto initializerName = llvm::concat(globalOp.getSymName(), "::initializer");
     auto globalInitializer =
         func::FuncOp::create(rewriter, loc, initializerName,
                              FunctionType::get(getContext(), {}, {}));
@@ -726,7 +726,7 @@ struct WasmMemoryOpConversion : OpConversionPattern<MemOp> {
         memOp, memOp.getSymNameAttr(), visAttr, TypeAttr::get(bufferPtrType),
         /*initialValue*/ rewriter.getUnitAttr(),
         /*constant*/ UnitAttr{}, /*alignment*/ IntegerAttr{});
-    auto initializerName = (memPtr.getSymName() + "::initializer").str();
+    auto initializerName = llvm::concat(memPtr.getSymName(), "::initializer");
     auto memInitializer =
         func::FuncOp::create(rewriter, loc, initializerName,
                              FunctionType::get(getContext(), {}, {}));

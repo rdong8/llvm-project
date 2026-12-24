@@ -269,7 +269,7 @@ static std::string canonicalizeRegisterConstraints(llvm::StringRef csv) {
     StringRef t = toks[i].trim();
     if (t.consume_front("+")) {
       plusIdx.push_back(i);
-      out.push_back(("=" + t).str());
+      out.push_back(llvm::concat("=", t));
     } else {
       out.push_back(t.str());
     }

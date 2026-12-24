@@ -39,7 +39,7 @@ lookupOrCreateBinaryFn(OpBuilder &b, SymbolOpInterface symTable, StringRef name,
                        SymbolTableCollection *symbolTables = nullptr) {
   auto i32Type = IntegerType::get(symTable->getContext(), 32);
   auto i64Type = IntegerType::get(symTable->getContext(), 64);
-  std::string funcName = (llvm::Twine("_mlir_apfloat_") + name).str();
+  std::string funcName = llvm::concat("_mlir_apfloat_", name);
   return lookupOrCreateFnDecl(b, symTable, funcName,
                               {i32Type, i64Type, i64Type}, symbolTables);
 }
@@ -461,7 +461,7 @@ struct UnaryFloatOpToAPFloatConversion final : OpRewritePattern<OpTy> {
     // Get APFloat function from runtime library.
     auto i32Type = IntegerType::get(symTable->getContext(), 32);
     auto i64Type = IntegerType::get(symTable->getContext(), 64);
-    std::string funcName = (llvm::Twine("_mlir_apfloat_") + APFloatName).str();
+    std::string funcName = llvm::concat("_mlir_apfloat_", APFloatName);
     FailureOr<FuncOp> fn =
         lookupOrCreateFnDecl(rewriter, symTable, funcName, {i32Type, i64Type});
     if (failed(fn))

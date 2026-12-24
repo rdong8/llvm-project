@@ -76,7 +76,7 @@ static std::string getACCParLevelName(acc::GPUParallelDimAttr parDim,
 static std::string getGPUParDimName(acc::GPUParallelDimAttr parDim,
                                     llvm::StringRef separator) {
   auto formatDim = [&](llvm::StringRef prefix, char axis) {
-    return (prefix + separator).str() + axis;
+    return llvm::concat(prefix, separator) + axis;
   };
 
   if (parDim.isThreadX())

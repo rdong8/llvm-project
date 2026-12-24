@@ -156,7 +156,7 @@ static void emitRegistrations(llvm::ArrayRef<Pass> passes, raw_ostream &os) {
     else
       constructorCall = formatv("create{0}()", passName).str();
 
-    os << formatv(passHeader, (passName + " Registration").str());
+    os << formatv(passHeader, llvm::concat(passName, " Registration"));
     llvm::IfDefEmitter ifdefEmitter(os, getPassRegistrationVarName(pass));
     llvm::NamespaceEmitter nsEmitter(os, pass.getCppNamespace());
     os << formatv(passRegistrationCode, passName, constructorCall);

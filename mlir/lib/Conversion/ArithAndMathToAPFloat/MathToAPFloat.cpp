@@ -90,7 +90,7 @@ struct IsOpToAPFloatConversion final : OpRewritePattern<OpTy> {
     auto i32Type = IntegerType::get(symTable->getContext(), 32);
     auto i64Type = IntegerType::get(symTable->getContext(), 64);
     std::string funcName =
-        (llvm::Twine("_mlir_apfloat_is") + APFloatName).str();
+        llvm::concat("_mlir_apfloat_is", APFloatName);
     FailureOr<FuncOp> fn = lookupOrCreateFnDecl(
         rewriter, symTable, funcName, {i32Type, i64Type}, nullptr, i1);
     if (failed(fn))

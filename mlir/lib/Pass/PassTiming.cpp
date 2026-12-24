@@ -74,7 +74,7 @@ struct PassTiming : public PassInstrumentation {
     // the operation.
     const void *timerId = name ? name->getAsOpaquePointer() : nullptr;
     activeTimers.push_back(parentScope->nest(timerId, [name] {
-      return ("'" + (name ? name->getStringRef() : "any") + "' Pipeline").str();
+      return llvm::concat("'", name ? name->getStringRef() : "any", "' Pipeline");
     }));
   }
 

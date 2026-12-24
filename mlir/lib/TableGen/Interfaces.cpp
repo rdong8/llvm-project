@@ -151,7 +151,7 @@ std::string Interface::getFullyQualifiedName() const {
   StringRef name = getName();
   if (cppNamespace.empty())
     return name.str();
-  return (cppNamespace + "::" + name).str();
+  return llvm::concat(cppNamespace, "::", name);
 }
 
 // Return the C++ namespace of this interface.

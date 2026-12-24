@@ -125,7 +125,7 @@ struct EnableArmStreamingPass
     auto unitAttr = UnitAttr::get(&getContext());
 
     function->setDiscardableAttr(
-        (Twine("llvm.") + stringifyArmStreamingMode(streamingMode)).str(),
+        llvm::concat("llvm.", stringifyArmStreamingMode(streamingMode)),
         unitAttr);
 
     // The pass currently only supports enabling ZA when in streaming-mode, but
@@ -134,7 +134,7 @@ struct EnableArmStreamingPass
     // supporting this later.
     if (zaMode != ArmZaMode::Disabled)
       function->setDiscardableAttr(
-          (Twine("llvm.") + stringifyArmZaMode(zaMode)).str(), unitAttr);
+          llvm::concat("llvm.", stringifyArmZaMode(zaMode)), unitAttr);
   }
 };
 } // namespace

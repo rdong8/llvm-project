@@ -95,7 +95,7 @@ mlir::splitAndProcessBuffer(std::unique_ptr<llvm::MemoryBuffer> originalBuffer,
       hadFailure = true;
   };
   llvm::interleave(sourceBuffers, os, interleaveFn,
-                   (llvm::Twine(outputSplitMarker) + "\n").str());
+                   llvm::concat(outputSplitMarker, "\n"));
 
   // If any fails, then return a failure of the tool.
   return failure(hadFailure);

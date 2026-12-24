@@ -78,7 +78,7 @@ struct QueryParser::LexOrCompleteWord {
                  word.substr(0, wordCompletionPos)) {
 
       queryParser->completions.emplace_back(
-          (caseStr.substr(wordCompletionPos) + " ").str(),
+          llvm::concat(caseStr.substr(wordCompletionPos), " "),
           std::string(caseStr));
     }
     return *this;
