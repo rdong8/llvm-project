@@ -10,6 +10,7 @@
 #define LLVM_ADT_STRINGREF_H
 
 #include "llvm/ADT/DenseMapInfo.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/iterator_range.h"
 #include "llvm/Support/Compiler.h"
@@ -967,26 +968,25 @@ template <typename First, typename... Rest,
                                (std::is_convertible_v<Rest, StringRef> && ...),
                            int> = 0>
 [[nodiscard]]
-inline std::string concat(First &&FirstArg, Rest const &...RestArgs) {
-  auto constexpr CanStealFirst =
+std::string concat(First &&FirstArg, Rest const &...RestArgs) {
+  std::size_t const TotalSize =
+      (StringRef{FirstArg}.size() + ... + StringRef{RestArgs}.size());
+
+  bool constexpr CanStealFirst =
       std::is_rvalue_reference_v<First &&> &&
       std::is_same_v<std::remove_reference_t<First>, std::string>;
-
-  auto const TotalSize =
-      (StringRef{FirstArg}.size() + ... + StringRef{RestArgs}.size());
 
   std::string Result;
 
 #if defined(__cpp_lib_string_resize_and_overwrite) &&                          \
     __cpp_lib_string_resize_and_overwrite >= 202110L
   auto constexpr AppendOne = [](char *&Dest, StringRef Source) {
-    // Can't memcpy from nullptr
+    // Can't copy from nullptr
     if (Source.empty()) [[unlikely]] {
       return;
     }
 
-    std::memcpy(Dest, Source.data(), Source.size());
-    Dest += Source.size();
+    Dest = llvm::copy(Source, Dest);
   };
 
   std::size_t OrigSize{0};
